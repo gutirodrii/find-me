@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Find your friends with zero signal. Pin your spot, send it by SMS or file, follow the arrow, spot the color beacon. One offline file.">
+<title>Find Me</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Cpath d='M50 10 84 82 50 64 16 82Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--mut:#a0a0a0;--line:#2b2b2b;--hot:#ff9a52;--cold:#74ccff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:#fff}
+body{font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.scr{max-width:520px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:12px}
+.back{flex:none;white-space:nowrap;background:none;border:0;color:#fff;font:inherit;font-weight:600;padding:12px 16px 12px 0;cursor:pointer}
+.top .k{min-width:0}
+.k{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.big{font-size:32px;line-height:1.12;font-weight:800;letter-spacing:-.01em}
+.mut{color:var(--mut)}
+.sm{font-size:15px}
+.num{font-variant-numeric:tabular-nums}
+.btns{display:grid;gap:10px}
+.b{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:60px;padding:12px 16px;border:2px solid #fff;border-radius:8px;background:#000;color:#fff;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.b small{font-size:14px;font-weight:400;color:var(--mut);margin-top:1px}
+.b.p{background:#fff;color:#000}
+.b.p small{color:#3a3a3a}
+.b.q{border-color:#4a4a4a}
+.b:active{opacity:.7}
+.b:disabled{opacity:.35;cursor:default}
+.b:focus-visible,.row:focus-visible,.back:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lbl{margin:30px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+textarea{display:block;width:100%;font:inherit;color:#fff;background:#0e0e0e;border:2px solid #555;border-radius:8px;padding:12px 14px;resize:vertical;min-height:52px}
+textarea:focus{outline:none;border-color:#fff}
+textarea::placeholder{color:#8a8a8a}
+.err{color:#ff8a8a;margin-top:8px}
+ol.how{list-style:none;margin:22px 0 0;display:grid;gap:8px}
+ol.how li{display:grid;grid-template-columns:28px 1fr}
+ol.how b{font-variant-numeric:tabular-nums}
+#list{list-style:none}
+#list li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:64px;padding:10px 0;background:none;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.row b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:68vw}
+.row .mut{font-size:15px}
+.sw{display:inline-flex;gap:4px;flex:none}
+.sw i{display:block;width:16px;height:16px;border-radius:3px}
+.foot{margin-top:auto;padding-top:34px;font-size:14px;color:var(--mut)}
+.foot p+p{margin-top:8px}
+/* fix */
+#fAcc{font-size:76px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:26px 0 6px}
+.bar{height:4px;background:#262626;border-radius:2px;margin:18px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s linear}
+/* point */
+.coords{font-size:15px;margin-top:8px}
+.pair{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.06em}
+.chip i{width:22px;height:22px;border-radius:4px}
+/* nav */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0}
+#aw{width:min(70vw,40vh,330px);height:min(70vw,40vh,330px);display:flex;align-items:center;justify-content:center}
+#arrow{width:100%;height:100%;transition:transform .3s ease-out;will-change:transform}
+#card{font-size:min(30vw,130px);font-weight:800;line-height:1;letter-spacing:-.02em}
+#close{width:100%}
+#close .sq{display:flex;gap:12px;justify-content:center;margin:10px 0 12px}
+#close .sq div{flex:1;max-width:150px}
+#close .sq i{display:block;height:min(26vw,24vh,120px);border-radius:8px}
+#close .sq span{display:block;margin-top:6px;font-weight:800;letter-spacing:.08em}
+#dist{font-size:68px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:10px}
+#trend{font-size:22px;font-weight:800;margin-top:8px;min-height:32px}
+.hot{color:var(--hot)}.cold{color:var(--cold)}
+#nStat{margin-top:6px}
+/* beacon */
+#beacon{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;cursor:pointer;background:#000}
+#beacon .msg{width:100%;background:#000;padding:18px 20px calc(18px + env(safe-area-inset-bottom));text-align:center}
+#beacon .msg b{display:block;font-size:30px;line-height:1.1;letter-spacing:.02em}
+@media (min-width:600px){.row b{max-width:380px}}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home" class="scr">
+  <div class="top"><span class="k">Find Me</span><span class="k" id="offline"></span></div>
+  <h1 class="big" style="margin-top:18px">Lost your friends with no signal?</h1>
+  <ol class="how">
+    <li><b>1</b><span>Pin your exact spot.</span></li>
+    <li><b>2</b><span>Send it by SMS, link or file. No internet needed for SMS or file.</span></li>
+    <li><b>3</b><span>They follow a big arrow, then spot your phone flashing two colors.</span></li>
+  </ol>
+  <div class="btns" style="margin-top:28px">
+    <button class="b p" id="bHere">I'm here<small>Pin my spot and send it to friends</small></button>
+    <button class="b" id="bBack">Save where I am<small>So I can walk back later: table, stage, tent</small></button>
+  </div>
+
+  <h2 class="k lbl">Got a location from a friend?</h2>
+  <textarea id="paste" rows="2" placeholder="Paste their message or &quot;40.41680, -3.70380&quot;" aria-label="Paste location"></textarea>
+  <p class="err" id="pErr" hidden></p>
+  <div class="btns" style="margin-top:10px"><button class="b" id="bPaste">Open location</button></div>
+
+  <h2 class="k lbl" id="savedL">Saved</h2>
+  <ul id="list"></ul>
+
+  <div class="foot">
+    <p>Works offline. GPS needs no internet.</p>
+    <p>No live tracking: phones can't talk to each other without a network, so you share a spot and they walk to it. GPS is off by 5–20 m in crowds. The flashing colors cover the last meters.</p>
+  </div>
+</section>
+
+<section id="fix" class="scr" hidden>
+  <div class="top"><button class="back" data-back>&larr; Cancel</button></div>
+  <p class="k" id="fTitle" style="margin-top:12px">Pinning your spot</p>
+  <p id="fAcc" class="num" aria-live="polite">…</p>
+  <p id="fMsg">Waiting for GPS. Stay still with open sky above you.</p>
+  <div class="bar"><i id="fBar"></i></div>
+  <p class="mut sm num" id="fCount">0 readings</p>
+  <h2 class="k lbl" style="margin-top:22px">Note (optional)</h2>
+  <textarea id="fNote" rows="2" maxlength="120" placeholder="Front of the sound tower, red t-shirt"></textarea>
+  <div class="btns" style="margin-top:14px"><button class="b p" id="fNow" disabled>Use this spot now<small>Or wait 10 s for the best accuracy</small></button></div>
+</section>
+
+<section id="pt" class="scr" hidden>
+  <div class="top"><button class="back" data-back>&larr; Back</button><span class="k" id="pKind"></span></div>
+  <h1 class="big" id="pName" style="margin-top:12px"></h1>
+  <p class="coords mut num" id="pCo"></p>
+  <div class="pair" id="pPair"></div>
+  <div class="btns" id="pMain" style="margin-top:24px"></div>
+  <h2 class="k lbl" id="pSendL">Send it</h2>
+  <div class="btns" id="pSend"></div>
+  <h2 class="k lbl" id="pAfterL">When they get close</h2>
+  <div class="btns" id="pAfter"></div>
+  <div class="btns" style="margin-top:30px"><button class="b q" id="pDel">Delete</button></div>
+</section>
+
+<section id="nav" class="scr" hidden>
+  <div class="top"><button class="back" data-back>&larr; Back</button><span class="k" id="nName" style="text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="stage">
+    <div id="aw">
+      <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true" style="display:none"><path d="M50 4 88 86 50 66 12 86Z" fill="#fff"/></svg>
+      <div id="card" style="display:none"></div>
+    </div>
+    <div id="close" style="display:none">
+      <p class="big">You're close.<br>Look for the beacon.</p>
+      <div class="sq" id="cSq"></div>
+    </div>
+    <p id="dist" class="num" aria-live="polite">…</p>
+    <p id="trend"></p>
+    <p id="nAcc" class="mut sm num"></p>
+    <p id="nStat" class="mut sm"></p>
+  </div>
+  <div class="btns"><button class="b" id="nBeacon">Flash my beacon too<small>Same colors, so you find each other</small></button></div>
+</section>
+
+</main>
+
+<div id="beacon" hidden role="button" aria-label="Beacon. Tap to stop.">
+  <div class="msg"><b>HOLD PHONE UP HIGH</b><p id="bNote" class="mut" style="margin-top:6px"></p><p class="sm mut" style="margin-top:4px">Tap to stop</p></div>
+</div>
+
+<script>
+var SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+var EMBED = /*PT*/null/*PT*/;
+(function () {
+'use strict';
+var MK = '/*' + 'PT*/';
+var PAGES = 'https://gutirodrii.github.io/find-me/';
+var KEY = 'findme.v1';
+// Beacon color pairs: [colorA, nameA, colorB, nameB]
+var PAIRS = [
+  ['#ff2bd6', 'MAGENTA', '#14ff72', 'GREEN'],
+  ['#00e1ff', 'CYAN', '#ff7a00', 'ORANGE'],
+  ['#ffe600', 'YELLOW', '#3355ff', 'BLUE'],
+  ['#ff2a2a', 'RED', '#ffffff', 'WHITE'],
+  ['#a64dff', 'PURPLE', '#c8ff00', 'LIME']
+];
+var KIND = { mine: 'Your spot', back: 'Where you were', friend: "Friend's spot" };
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+/* ---------- storage ---------- */
+var pts = [];
+try { pts = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { pts = []; }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(pts)); } catch (e) {} }
+function byId(id) { for (var i = 0; i < pts.length; i++) if (pts[i].id === id) return pts[i]; }
+function addPt(p) {
+  for (var i = 0; i < pts.length; i++) {
+    var q = pts[i];
+    if (Math.abs(q.lat - p.lat) < 2e-5 && Math.abs(q.lon - p.lon) < 2e-5 && Math.abs(q.t - p.t) < 1500) return q;
+  }
+  p.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  pts.unshift(p); persist(); return p;
+}
+function pickPair() {
+  var last = null;
+  for (var i = 0; i < pts.length; i++) if (pts[i].k === 'mine') { last = pts[i].c; break; }
+  var c; do { c = Math.floor(Math.random() * PAIRS.length); } while (c === last);
+  return c;
+}
+
+/* ---------- geo math ---------- */
+var R = 6371008.8, RAD = Math.PI / 180;
+function dist(a, b, c, d) {
+  var dp = (c - a) * RAD, dl = (d - b) * RAD;
+  var h = Math.pow(Math.sin(dp / 2), 2) + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.pow(Math.sin(dl / 2), 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function bear(a, b, c, d) {
+  var p1 = a * RAD, p2 = c * RAD, dl = (d - b) * RAD;
+  var y = Math.sin(dl) * Math.cos(p2), x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (Math.atan2(y, x) / RAD + 360) % 360;
+}
+var CARD = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+var CARDW = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+function ci(b) { return Math.round(b / 45) % 8; }
+function fmtD(m) { return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km'; }
+function fmtT(t) {
+  var d = new Date(t), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + hm;
+}
+function valid(lat, lon) { return isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0); }
+
+/* ---------- encode / decode ---------- */
+function enc(p) {
+  return [p.lat.toFixed(5), p.lon.toFixed(5), Math.round(p.acc || 0), p.c == null ? '' : p.c,
+    Math.round(p.t / 1000).toString(36), encodeURIComponent(p.note || '')].join(',');
+}
+function dec(s) {
+  if (s.indexOf(',') < 0) s = s.replace(/%2C/gi, ',');
+  var a = s.split(',');
+  if (a.length < 2) return null;
+  var lat = +a[0], lon = +a[1];
+  if (!valid(lat, lon)) return null;
+  var c = a[3] === '' || a[3] == null ? null : +a[3];
+  if (!(c >= 0 && c < PAIRS.length)) c = null;
+  var t = a[4] ? parseInt(a[4], 36) * 1000 : 0;
+  if (!(t > 1e12 && t < Date.now() + 864e5)) t = Date.now();
+  var note = '';
+  try { note = decodeURIComponent(a.slice(5).join(',')); } catch (e) { note = a.slice(5).join(','); }
+  return { lat: lat, lon: lon, acc: Math.max(0, +a[2] || 0), c: c, t: t, note: note.slice(0, 120), k: 'friend' };
+}
+function parseText(s) {
+  var m = s.match(/[#&]p=([^\s"'<>]+)/);
+  if (m) { var p = dec(m[1]); if (p) return p; }
+  m = s.match(/(-?\d{1,2}\.\d{3,})\s*°?\s*[,;]?\s+(-?\d{1,3}\.\d{3,})|(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+  if (!m) return null;
+  var lat = +(m[1] || m[3]), lon = +(m[2] || m[4]);
+  if (!valid(lat, lon)) return null;
+  var acc = (s.match(/within (\d+) ?m/i) || [])[1];
+  var c = null, up = s.toUpperCase();
+  PAIRS.forEach(function (P, i) { if (up.indexOf(P[1] + '/' + P[3]) >= 0) c = i; });
+  var note = (s.match(/"([^"\n]{1,120})"/) || [])[1] || '';
+  return { lat: lat, lon: lon, acc: acc ? +acc : 0, c: c, t: Date.now(), note: note, k: 'friend' };
+}
+function base() {
+  var h = location.hostname;
+  return /^https?:$/.test(location.protocol) && h && !/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(h) ? location.origin + location.pathname : PAGES;
+}
+function link(p) { return base() + '#p=' + enc(p); }
+function msg(p) {
+  var P = PAIRS[p.c];
+  // ASCII only, so the SMS stays in the cheap 7-bit encoding (except the note).
+  return 'FIND ME - ' + (p.k === 'friend' ? 'meet here' : "I'm here") + ': ' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) +
+    (p.acc ? ' (within ' + Math.round(p.acc) + ' m)' : '') +
+    (p.note ? '\n"' + p.note + '"' : '') +
+    (P ? '\nLook for a phone flashing ' + P[1] + '/' + P[3] + '.' : '') +
+    '\nOpen: ' + link(p) +
+    '\nNo data? Paste this text into Find Me.';
+}
+
+/* ---------- screens ---------- */
+var cur = 'home';
+function show(id) {
+  ['home', 'fix', 'pt', 'nav'].forEach(function (s) { $(s).hidden = s !== id; });
+  if (id !== 'home' && cur === 'home') history.pushState({ s: 1 }, '');
+  cur = id; window.scrollTo(0, 0);
+}
+function goHome() {
+  stopFix(); stopNav();
+  renderList(); show('home');
+}
+window.addEventListener('popstate', function () { if (!$('beacon').hidden) stopBeacon(); goHome(); });
+document.querySelectorAll('[data-back]').forEach(function (b) {
+  b.onclick = function () { if (history.state) history.back(); else goHome(); };
+});
+
+function swatch(p) {
+  var P = PAIRS[p.c];
+  return P ? '<span class="sw" aria-hidden="true"><i style="background:' + P[0] + '"></i><i style="background:' + P[2] + '"></i></span>' : '';
+}
+function title(p) { return p.note || KIND[p.k]; }
+function renderList() {
+  var ul = $('list');
+  $('savedL').hidden = !pts.length;
+  ul.innerHTML = pts.map(function (p) {
+    return '<li><button class="row" data-id="' + p.id + '"><span><b>' + esc(title(p)) + '</b><span class="mut">' +
+      esc(KIND[p.k]) + ' · ' + fmtT(p.t) + '</span></span>' + swatch(p) + '</button></li>';
+  }).join('');
+}
+$('list').onclick = function (e) {
+  var r = e.target.closest('[data-id]');
+  if (r) openPt(byId(r.getAttribute('data-id')));
+};
+
+/* ---------- wake lock ---------- */
+var wl = null, wantWL = false;
+function lock(on) {
+  wantWL = on;
+  if (!on) { if (wl) { wl.release().catch(function () {}); wl = null; } return; }
+  if (wl || !('wakeLock' in navigator)) return;
+  navigator.wakeLock.request('screen').then(function (l) {
+    wl = l; l.addEventListener('release', function () { wl = null; });
+  }).catch(function () {});
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && wantWL) lock(true);
+});
+
+/* ---------- 1. pin my spot ---------- */
+var F = { w: null, iv: 0, s: [], best: null, t0: 0, kind: 'mine' };
+function startFix(kind) {
+  F.kind = kind; F.s = []; F.best = null; F.t0 = Date.now();
+  $('fTitle').textContent = kind === 'back' ? 'Saving where you are' : 'Pinning your spot';
+  $('fNote').value = '';
+  $('fNote').placeholder = kind === 'back' ? 'Table by the bar, left of the main stage' : 'Front of the sound tower, red t-shirt';
+  $('fAcc').textContent = '…'; $('fBar').style.width = '0';
+  $('fCount').textContent = '0 readings'; $('fNow').disabled = true;
+  $('fMsg').textContent = 'Waiting for GPS. Stay still with open sky above you.';
+  show('fix');
+  if (!navigator.geolocation) return fixMsg('This browser has no location access.');
+  if (window.isSecureContext === false) return fixMsg('Location needs a secure page. Open the https link or the downloaded file.');
+  F.w = navigator.geolocation.watchPosition(function (pos) {
+    var c = pos.coords, s = { lat: c.latitude, lon: c.longitude, acc: c.accuracy };
+    if (!F.best || s.acc < F.best.acc) F.best = s;
+    if (s.acc <= 50) F.s.push(s);
+    $('fAcc').textContent = '±' + Math.round(s.acc) + ' m';
+    $('fNow').disabled = false;
+  }, function (e) {
+    if (e.code === 1) fixMsg('Location is blocked. Allow location for this page in your browser settings, then try again.');
+  }, { enableHighAccuracy: true, maximumAge: 0 });
+  F.iv = setInterval(fixTick, 250);
+}
+function fixMsg(t) { $('fMsg').textContent = t; }
+function fixTick() {
+  var el = (Date.now() - F.t0) / 1000;
+  $('fBar').style.width = Math.min(100, el * 10) + '%';
+  $('fCount').textContent = F.s.length + (F.s.length === 1 ? ' good reading' : ' good readings') + ' · ' + Math.floor(el) + ' s';
+  if (F.best) fixMsg(F.best.acc <= 20 ? 'Good signal. Hold still while it averages.' : F.best.acc <= 50 ? 'Getting better. Hold still.' : 'Weak signal. Move away from roofs and tall walls.');
+  if (el >= 10 && F.s.length) finishFix();
+  else if (el >= 25 && F.best) finishFix();
+  else if (el >= 20 && !F.best) fixMsg('Still no GPS. Step into open sky. It works without internet, it just needs to see satellites.');
+}
+function finishFix() {
+  var src = F.s.length ? F.s : F.best ? [F.best] : null;
+  if (!src) return;
+  var sw = 0, la = 0, lo = 0, mn = Infinity;
+  src.forEach(function (s) { var w = 1 / (s.acc * s.acc || 1); sw += w; la += s.lat * w; lo += s.lon * w; mn = Math.min(mn, s.acc); });
+  var p = addPt({ lat: la / sw, lon: lo / sw, acc: Math.max(1, Math.round(mn)), t: Date.now(),
+    note: $('fNote').value.trim().slice(0, 120), c: pickPair(), k: F.kind });
+  stopFix(); openPt(p);
+}
+function stopFix() {
+  if (F.w != null) navigator.geolocation.clearWatch(F.w);
+  clearInterval(F.iv); F.w = null;
+}
+$('bHere').onclick = function () { startFix('mine'); };
+$('bBack').onclick = function () { startFix('back'); };
+$('fNow').onclick = finishFix;
+
+/* ---------- 2. a point: share / navigate / beacon ---------- */
+var P0 = null;
+function btn(label, sub, cls, fn) {
+  var b = document.createElement('button');
+  b.className = 'b' + (cls ? ' ' + cls : '');
+  b.innerHTML = esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+  b.onclick = function () { fn(b); };
+  return b;
+}
+function openPt(p) {
+  if (!p) return;
+  P0 = p;
+  var C = PAIRS[p.c];
+  $('pKind').textContent = KIND[p.k];
+  $('pName').textContent = title(p);
+  $('pCo').textContent = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + (p.acc ? ' · ±' + p.acc + ' m' : '') + ' · ' + fmtT(p.t);
+  $('pPair').innerHTML = C ? '<span class="mut sm">Beacon colors</span><span class="chip"><i style="background:' + C[0] + '"></i>' + C[1] +
+    '</span><span class="chip"><i style="background:' + C[2] + '"></i>' + C[3] + '</span>' : '<span class="mut sm">Beacon colors unknown: ask which colors they flash.</span>';
+  var main = $('pMain'), send = $('pSend'), after = $('pAfter');
+  main.innerHTML = ''; send.innerHTML = ''; after.innerHTML = '';
+  var go = function () { startNav(p); }, bc = function () { beacon(p); };
+  if (p.k === 'mine') {
+    after.appendChild(btn('Flash my beacon', 'Hold your phone up so they spot you', 'p', bc));
+  } else if (p.k === 'back') {
+    main.appendChild(btn('Walk back here', 'Arrow and distance', 'p', go));
+  } else {
+    main.appendChild(btn('Find them', 'Arrow and distance to their spot', 'p', go));
+    main.appendChild(btn('Flash my beacon', 'Same colors, so you find each other', '', bc));
+  }
+  $('pSendL').textContent = p.k === 'friend' ? 'Forward it' : 'Send it';
+  send.appendChild(btn('Text it (SMS)', 'Often gets through when data doesn\'t', '', function () {
+    location.href = 'sms:?&body=' + encodeURIComponent(msg(p));
+  }));
+  if (navigator.share) send.appendChild(btn('Share…', 'WhatsApp, Telegram, email', '', function () {
+    navigator.share({ title: 'Find me', text: msg(p) }).catch(function () {});
+  }));
+  send.appendChild(btn('Send as file', 'AirDrop, Bluetooth, Nearby Share. No internet. The file is the whole app.', '', function (b) { shareFile(p, b); }));
+  send.appendChild(btn('Copy message', '', '', function (b) { copy(msg(p), b); }));
+  if (p.k === 'mine') after.appendChild(btn('Walk back here', 'Arrow and distance', 'q', go));
+  main.style.display = main.children.length ? '' : 'none';
+  $('pAfterL').style.display = after.children.length ? '' : 'none';
+  if (p.k === 'mine') { var first = send.firstChild; first.className = 'b p'; }
+  var del = $('pDel'); del.textContent = 'Delete'; del.dataset.arm = '';
+  show('pt');
+}
+$('pDel').onclick = function () {
+  var d = $('pDel');
+  if (!d.dataset.arm) { d.dataset.arm = '1'; d.textContent = 'Tap again to delete'; setTimeout(function () { d.dataset.arm = ''; d.textContent = 'Delete'; }, 3000); return; }
+  pts = pts.filter(function (q) { return q !== P0; }); persist();
+  if (history.state) history.back(); else goHome();
+};
+function flash(b, t) {
+  var h = b.innerHTML; b.textContent = t;
+  setTimeout(function () { b.innerHTML = h; }, 1800);
+}
+function copy(t, b) {
+  var done = function () { flash(b, 'Copied'); };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(done, fallback);
+  fallback();
+  function fallback() {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { flash(b, 'Copy failed'); }
+    ta.remove();
+  }
+}
+function shareFile(p, b) {
+  var data = { lat: +p.lat.toFixed(6), lon: +p.lon.toFixed(6), acc: p.acc, c: p.c, t: p.t, note: p.note || '' };
+  var json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\//g, '\\/');
+  var parts = SRC.split(MK);
+  var html = parts.length === 3 ? parts[0] + MK + json + MK + parts[2] : SRC;
+  var slug = (p.note || 'spot').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'spot';
+  var name = 'find-me-' + slug + '.html', f = null;
+  try { f = new File([html], name, { type: 'text/html' }); } catch (e) {}
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: 'Find me' }).catch(function (e) { if (e.name !== 'AbortError') download(); });
+  } else download();
+  function download() {
+    var u = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    var a = document.createElement('a'); a.href = u; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    flash(b, 'Saved ' + name + '. Send it from your files app.');
+  }
+}
+
+/* ---------- paste import ---------- */
+$('bPaste').onclick = function () {
+  var p = parseText($('paste').value), e = $('pErr');
+  if (!p) { e.textContent = 'No coordinates found. Paste a message containing numbers like 40.41680, -3.70380.'; e.hidden = false; return; }
+  e.hidden = true; $('paste').value = '';
+  openPt(addPt(p));
+};
+$('paste').oninput = function () { $('pErr').hidden = true; };
+
+/* ---------- compass ---------- */
+var H = { h: null, t: 0, on: false };
+function onOri(e) {
+  var h = null;
+  if (e.webkitCompassHeading != null && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+  else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) h = 360 - e.alpha;
+  if (h == null) return;
+  var sa = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  H.h = ((h + sa) % 360 + 360) % 360; H.t = Date.now();
+  sched();
+}
+function startCompass() {
+  var D = window.DeviceOrientationEvent;
+  // iOS (and recent Chrome): permission must be asked inside the tap
+  if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(function () {});
+  if (H.on) return;
+  H.on = true;
+  // Android: absolute event. iOS: plain event with webkitCompassHeading. Relative-only events are ignored.
+  if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri);
+  window.addEventListener('deviceorientation', onOri);
+}
+
+/* ---------- 3. navigate ---------- */
+var N = { p: null, w: null, me: null, hist: [], rot: null, gh: null, gt: 0, t0: 0, raf: 0 };
+function sched() { if (N.p && !N.raf) N.raf = requestAnimationFrame(function () { N.raf = 0; draw(); }); }
+function startNav(p) {
+  startCompass();
+  N.p = p; N.me = null; N.hist = []; N.rot = null; N.gh = null; N.t0 = Date.now();
+  $('nName').textContent = title(p);
+  var C = PAIRS[p.c];
+  $('cSq').innerHTML = C ? '<div><i style="background:' + C[0] + '"></i><span>' + C[1] + '</span></div><div><i style="background:' + C[2] + '"></i><span>' + C[3] + '</span></div>'
+    : '<p class="mut">Ask them which colors they flash.</p>';
+  $('nBeacon').style.display = p.k === 'back' ? 'none' : '';
+  show('nav'); lock(true); draw();
+  if (!navigator.geolocation) return;
+  N.w = navigator.geolocation.watchPosition(function (pos) {
+    var c = pos.coords, now = Date.now();
+    N.me = { lat: c.latitude, lon: c.longitude, acc: c.accuracy };
+    if (c.heading != null && !isNaN(c.heading) && c.speed > 0.6) { N.gh = c.heading; N.gt = now; }
+    N.hist.push({ t: now, d: dist(N.me.lat, N.me.lon, p.lat, p.lon) });
+    while (N.hist.length && now - N.hist[0].t > 30000) N.hist.shift();
+    draw();
+  }, function (e) {
+    if (e.code === 1) $('nStat').textContent = 'Location is blocked. Allow it in your browser settings.';
+  }, { enableHighAccuracy: true, maximumAge: 1000 });
+  setTimeout(sched, 2600);
+}
+function stopNav() {
+  if (N.w != null) navigator.geolocation.clearWatch(N.w);
+  N.w = null; N.p = null; if ($('beacon').hidden) lock(false);
+}
+function draw() {
+  var p = N.p, me = N.me, now = Date.now();
+  if (!p) return;
+  var arrow = $('arrow'), card = $('card'), close = $('close'), tr = $('trend');
+  if (!me) {
+    arrow.style.display = 'none'; close.style.display = 'none'; card.style.display = 'none';
+    $('dist').textContent = '…'; tr.textContent = 'Finding you…'; tr.className = '';
+    $('nAcc').textContent = ''; $('nStat').textContent = 'GPS works without internet. Open sky helps.';
+    return;
+  }
+  var d = dist(me.lat, me.lon, p.lat, p.lon), b = bear(me.lat, me.lon, p.lat, p.lon);
+  var comb = Math.sqrt(me.acc * me.acc + (p.acc || 0) * (p.acc || 0));
+  var isClose = d < Math.max(20, comb);
+  var compass = now - H.t < 2500, gps = !compass && N.gh != null && now - N.gt < 8000;
+  var head = compass ? H.h : gps ? N.gh : null;
+  $('dist').textContent = fmtD(d);
+  $('nAcc').textContent = 'Your GPS ±' + Math.round(me.acc) + ' m' + (p.acc ? ' · their spot ±' + p.acc + ' m' : '');
+
+  if (isClose) {
+    arrow.style.display = 'none'; card.style.display = 'none'; close.style.display = '';
+    $('nStat').textContent = p.k === 'back' ? 'GPS can\'t get more precise than this. Look around.' : 'GPS can\'t get more precise than this. Ask them to flash their beacon.';
+    if (p.k === 'back') close.querySelector('.big').innerHTML = 'You\'re here.<br>Look around.';
+    else close.querySelector('.big').innerHTML = 'You\'re close.<br>Look for the beacon.';
+    $('cSq').style.display = p.k === 'back' ? 'none' : '';
+  } else {
+    close.style.display = 'none';
+    if (head != null) {
+      var target = b - head;
+      if (N.rot == null) N.rot = target;
+      else N.rot += ((target - N.rot) % 360 + 540) % 360 - 180;
+      arrow.style.transform = 'rotate(' + N.rot.toFixed(1) + 'deg)';
+      arrow.style.display = ''; card.style.display = 'none';
+    } else {
+      card.textContent = CARD[ci(b)]; card.style.display = ''; arrow.style.display = 'none';
+    }
+    var st = compass ? 'Compass on. Hold the phone flat.' :
+      gps ? 'No compass. Arrow follows your walking direction.' :
+      now - N.t0 < 2600 ? 'Starting compass…' : 'No compass. Walk ' + CARDW[ci(b)] + '. The arrow appears once you walk.';
+    $('nStat').textContent = st;
+  }
+
+  // warmer / colder: compare with the distance ~5 s ago
+  var old = null;
+  for (var i = N.hist.length - 1; i >= 0; i--) if (now - N.hist[i].t >= 5000) { old = N.hist[i]; break; }
+  if (isClose) { tr.textContent = ''; tr.className = ''; }
+  else if (!old) { tr.textContent = 'Start walking'; tr.className = ''; }
+  else {
+    var dd = old.d - d;
+    if (dd > 3) { tr.textContent = 'Warmer: getting closer'; tr.className = 'hot'; }
+    else if (dd < -3) { tr.textContent = 'Colder: wrong way'; tr.className = 'cold'; }
+    else { tr.textContent = 'Keep going'; tr.className = ''; }
+  }
+}
+$('nBeacon').onclick = function () { if (N.p) beacon(N.p); };
+
+/* ---------- 4. beacon ---------- */
+var B = { iv: 0 };
+function beacon(p) {
+  var C = PAIRS[p.c] || PAIRS[0], el = $('beacon'), i = 0;
+  // 400 ms per color = 2.5 changes/s, under the 3 flashes/s photosensitivity limit
+  var per = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1000 : 400;
+  $('bNote').textContent = 'Your friend is looking for ' + C[1] + ' / ' + C[3];
+  el.style.background = C[0]; el.hidden = false;
+  clearInterval(B.iv);
+  B.iv = setInterval(function () { i ^= 1; el.style.background = C[i ? 2 : 0]; }, per);
+  lock(true);
+  var de = document.documentElement;
+  if (de.requestFullscreen) de.requestFullscreen().catch(function () {});
+}
+function stopBeacon() {
+  clearInterval(B.iv); $('beacon').hidden = true;
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  lock(!!N.p);
+}
+$('beacon').onclick = stopBeacon;
+
+/* ---------- 5. boot: import from file or link ---------- */
+function offlineLabel() { $('offline').textContent = navigator.onLine ? '' : 'Offline'; }
+addEventListener('online', offlineLabel); addEventListener('offline', offlineLabel); offlineLabel();
+renderList();
+var inc = null;
+if (EMBED && valid(EMBED.lat, EMBED.lon)) {
+  inc = { lat: EMBED.lat, lon: EMBED.lon, acc: EMBED.acc || 0, c: EMBED.c >= 0 && EMBED.c < PAIRS.length ? EMBED.c : null,
+    t: EMBED.t || Date.now(), note: String(EMBED.note || '').slice(0, 120), k: 'friend' };
+}
+function fromHash() {
+  var hm = location.hash.match(/p=(.+)/);
+  if (!hm) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  return dec(hm[1]);
+}
+inc = fromHash() || inc;
+if (inc) openPt(addPt(inc));
+addEventListener('hashchange', function () {
+  var p = fromHash();
+  if (p) { stopFix(); stopNav(); cur = 'home'; openPt(addPt(p)); }
+});
+})();
+</script>
+</body>
+</html>
